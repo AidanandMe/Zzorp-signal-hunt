@@ -17,3 +17,6 @@ __pycache__/
 .DS_Store
 Thumbs.db
 .agents/
+
+# Fetch.ai uAgents local runtime storage
+agent*_data.json

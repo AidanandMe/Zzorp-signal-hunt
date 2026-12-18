@@ -1,0 +1,5 @@
+# Additional dependencies for Zzorp's Investigation Lab (Merry Shipmas 2026 Fetch.ai track)
+# Root requirements.txt is preserved untouched for the original Encode London web app.
+uagents>=0.27.0
+uagents-core>=0.4.13
+python-dotenv>=1.0.0
