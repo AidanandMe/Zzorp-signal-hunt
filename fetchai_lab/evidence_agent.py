@@ -7,6 +7,7 @@ current turn), and returns explicit confidence, caveat, and geography metadata.
 
 from __future__ import annotations
 
+import asyncio
 import os
 import sys
 from pathlib import Path
@@ -196,10 +197,17 @@ def build_evidence_agent(
     agent_seed = seed or os.getenv(
         "EVIDENCE_AGENT_SEED", "zzorp-earth-evidence-verifier-merry-shipmas-2026"
     )
+    # Python 3.14 compatibility: uagents calls get_event_loop() if loop is omitted
+    try:
+        loop = asyncio.get_event_loop()
+    except RuntimeError:
+        loop = asyncio.new_event_loop()
+        asyncio.set_event_loop(loop)
     kwargs: dict = {
         "name": "zzorp_evidence_verifier",
         "seed": agent_seed,
         "port": agent_port,
+        "loop": loop,
         "description": (
             "Earth Evidence Verifier Agent for Zzorp's Investigation Lab: queries a curated "
             "archive, validates citations automatically, and reports explicit caveats and uncertainty."

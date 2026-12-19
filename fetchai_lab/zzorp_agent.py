@@ -9,6 +9,7 @@ lookups and automated citation validation to the independent Earth Evidence Veri
 
 from __future__ import annotations
 
+import asyncio
 import json
 import os
 import re
@@ -466,10 +467,18 @@ def build_zzorp_agent(
 
     resolver = HybridResolver(local_rules=local_rules)
 
+    # Python 3.14 compatibility: uagents calls get_event_loop() if loop is omitted
+    try:
+        loop = asyncio.get_event_loop()
+    except RuntimeError:
+        loop = asyncio.new_event_loop()
+        asyncio.set_event_loop(loop)
+
     kwargs: dict = {
         "name": "zzorp_investigation_lab",
         "seed": agent_seed,
         "port": agent_port,
+        "loop": loop,
         "resolve": resolver,
         "mailbox": mailbox,
         "publish_agent_details": mailbox,
