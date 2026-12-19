@@ -44,6 +44,45 @@ _ARCHIVE_BY_ID: dict[str, dict] = {
 evidence_proto = Protocol(name="ZzorpEvidenceVerification", version="0.1.0")
 
 
+_READER_FRIENDLY_CAVEATS: dict[str, str] = {
+    "EV-001": (
+        "The 2.5 billion figure traces back to a 2011 Which? estimate cited in a 2018 report — "
+        "it is an older estimate, not today's exact count."
+    ),
+    "EV-002": (
+        "Some newer cups use plastic-free linings — you cannot tell the lining from the outside, "
+        "so always check the cup's label."
+    ),
+    "EV-003": (
+        "This is one local area's rule — recycling rules differ between councils and countries, "
+        "so always check your own local council's guidance."
+    ),
+    "EV-005": (
+        "Scientists know plastic can persist for a long time, but there is no single proven number "
+        "of years — breakdown varies hugely by plastic type, shape, and environment."
+    ),
+    "EV-007": (
+        "This is a modelled estimate, and the British Plastics Federation disputed it — "
+        "for some foods, packaging can actually help reduce food waste."
+    ),
+}
+
+
+def _adapt_statement_for_reader(statement: str) -> str:
+    """Clean internal template prefixes without modifying evidence_archive.json."""
+    return statement.removeprefix("EXAMPLE LOCAL RULE: ").strip()
+
+
+def _adapt_caveat_for_text(entry_id: str, caveat: str) -> str:
+    """Adapt photo-era / prompt-instruction caveats for human readers without modifying evidence_archive.json."""
+    if entry_id in _READER_FRIENDLY_CAVEATS:
+        return _READER_FRIENDLY_CAVEATS[entry_id]
+    return (
+        caveat.replace("from a photo", "from looking at the outside")
+        .replace("from one photo", "from looking at the outside alone")
+    )
+
+
 def verify_and_lookup(req: EvidenceLookupRequest) -> EvidenceLookupResponse:
     """Pure verification core reused by the uAgent handler and unit tests."""
     entries: list[EvidenceEntryModel] = []
@@ -65,11 +104,11 @@ def verify_and_lookup(req: EvidenceLookupRequest) -> EvidenceLookupResponse:
                     EvidenceEntryModel(
                         id=eid,
                         topic=full.get("topic", cleaned),
-                        statement=hit["statement"],
+                        statement=_adapt_statement_for_reader(hit["statement"]),
                         source=hit["source"],
                         url=full.get("url", ""),
                         confidence=hit["confidence"],
-                        caveat=hit["caveat"],
+                        caveat=_adapt_caveat_for_text(eid, hit["caveat"]),
                         geography=hit["geography"],
                     )
                 )
