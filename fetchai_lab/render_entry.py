@@ -289,6 +289,16 @@ def _build_landing_html() -> str:
     let currentAge = '9-11';
     let firstHyp = '';
 
+    function esc(s) {{
+      return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    }}
+
+    function md(s) {{
+      return esc(s)
+        .replace(/\\*\\*([^*]+)\\*\\*/g, '<strong>$1</strong>')
+        .replace(/\\*([^*]+)\\*/g, '<em>$1</em>');
+    }}
+
     function renderMenu() {{
       const el = document.getElementById('mysteries');
       el.innerHTML = MYSTERIES.map(m => `
@@ -350,14 +360,14 @@ def _build_landing_html() -> str:
       const d = await callApi({{ action:'twist', investigation_id:currentId, age_band:currentAge, hypothesis:firstHyp }});
       document.getElementById('stage').innerHTML = `
         <div class="box" style="background:#0f172a;margin-top:12px">
-          <p><strong>🛸 Zzorp's Reflection:</strong> ${{d.reflection}}</p>
+          <p><strong>🛸 Zzorp's Reflection:</strong> ${{md(d.reflection)}}</p>
           <h3 style="margin:10px 0 6px;color:#facc15">Step 2: New Evidence Twist!</h3>
-          <p class="small">${{d.twist_intro}}</p>
-          <ul>${{d.entries.map(e => `<li><strong>${{e.id}}</strong> (${{e.confidence}} confidence, ${{e.geography}}): ${{e.statement}} <br/><span class="small">Caveat: ${{e.caveat}}</span></li>`).join('')}}</ul>
-          <p><strong>${{d.prompt}}</strong></p>
+          <p class="small">${{md(d.twist_intro)}}</p>
+          <ul>${{d.entries.map(e => `<li><strong>${{esc(e.id)}}</strong> (${{esc(e.confidence)}} confidence, ${{esc(e.geography)}}): ${{md(e.statement)}} <br/><span class="small">Caveat: ${{md(e.caveat)}}</span></li>`).join('')}}</ul>
+          <p><strong>${{md(d.prompt)}}</strong></p>
           <textarea id="hyp2" placeholder="Does this new evidence change or sharpen your thinking? Why?"></textarea>
           <button class="btn btn-teal" onclick="submitHyp2()">See Reasoning Debrief & Citations →</button>
-          <div class="trace">${{d.trace}}</div>
+          <div class="trace">${{esc(d.trace)}}</div>
         </div>`;
     }}
 
@@ -367,15 +377,15 @@ def _build_landing_html() -> str:
       document.getElementById('stage').innerHTML = `
         <div class="box" style="background:#0f172a;margin-top:12px">
           <h3 style="margin:0 0 8px;color:#facc15">Step 3: Investigation Debrief</h3>
-          <p><strong>What Your Reasoning Did Well:</strong> ${{d.reflection}}</p>
-          <p class="small"><strong>Observed:</strong> ${{d.observed_summary}}<br/><strong>Inferred:</strong> ${{d.inferred_summary}}</p>
+          <p><strong>What Your Reasoning Did Well:</strong> ${{md(d.reflection)}}</p>
+          <p class="small"><strong>Observed:</strong> ${{md(d.observed_summary)}}<br/><strong>Inferred:</strong> ${{md(d.inferred_summary)}}</p>
           <strong>Validated Archive Sources (Automated Citation Validation ✓)</strong>
-          <ul>${{d.sources.map(s => `<li><strong>${{s.id}}</strong> (${{s.confidence}}, ${{s.geography}}): <a href="${{s.url}}" target="_blank" rel="noopener">${{s.source}}</a></li>`).join('')}}</ul>
+          <ul>${{d.sources.map(s => `<li><strong>${{esc(s.id)}}</strong> (${{esc(s.confidence)}}, ${{esc(s.geography)}}): <a href="${{esc(s.url)}}" target="_blank" rel="noopener">${{esc(s.source)}}</a></li>`).join('')}}</ul>
           <strong>What Remains Uncertain or Unknown</strong>
-          <ul>${{d.missing_information.map(m => `<li>${{m}}</li>`).join('')}}</ul>
-          <p class="small"><strong>Grown-Up Real-World Mission:</strong> ${{d.mission}}</p>
-          <button class="btn btn-ghost" onclick="startMystery(currentId)">Play Again</button>
-          <div class="trace">${{d.trace}}</div>
+          <ul>${{d.missing_information.map(m => `<li>${{md(m)}}</li>`).join('')}}</ul>
+          <p class="small"><strong>Grown-Up Real-World Mission:</strong> ${{md(d.mission)}}</p>
+          <button class="btn btn-ghost" onclick="startMystery(currentId, true)">Play Again</button>
+          <div class="trace">${{esc(d.trace)}}</div>
         </div>`;
     }}
 
