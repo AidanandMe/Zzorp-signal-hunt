@@ -92,8 +92,24 @@ def _default_evidence_address(evidence_seed: str | None = None) -> str:
 
 
 def _clean_user_text(raw: str) -> str:
-    """Strip leading @mentions (e.g. '@zzorplab ') that ASI:One may include in text."""
+    """Strip leading @mentions and unwrap ASI:One multi-agent collaboration wrappers."""
     text = raw.strip()
+
+    # Unwrap ASI:One orchestrator collaboration wrapper if present
+    if "You are participating in a collaboration." in text:
+        # Prefer explicit quoted user reply in Context (e.g. "replied '3'") or Objective
+        ctx_reply = re.search(r"replied\s+['\"]([^'\"]{1,200})['\"]", text, flags=re.IGNORECASE)
+        if ctx_reply:
+            text = ctx_reply.group(1).strip()
+        else:
+            conv_match = re.search(
+                r"Conversation so far:\s*(?:ASI:One:\s*)?(.+?)(?:\n\s*You are zzorp_investigation_lab|$)",
+                text,
+                flags=re.IGNORECASE | re.DOTALL,
+            )
+            if conv_match:
+                text = conv_match.group(1).strip()
+
     text = re.sub(r"^(?:@[a-zA-Z0-9_\-\.]+\s*)+", "", text).strip()
     return text
 

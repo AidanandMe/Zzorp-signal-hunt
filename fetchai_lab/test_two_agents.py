@@ -98,6 +98,25 @@ def run_unit_checks() -> None:
         assert r.rejected_citations == [], (inv_id, r.rejected_citations)
         print(f"  [PASS] Mystery #{spec.number} ({inv_id}) verified archive IDs: {r.validated_citations}")
 
+    # Check D: ASI:One collaboration wrapper cleanup + v2 Render fallback demo API
+    from fetchai_lab import render_entry, zzorp_agent
+
+    wrapped = (
+        "You are participating in a collaboration.\n"
+        "Context: L T again replied '3' in the chat.\n"
+        "Conversation so far: ASI:One: Hello zzorp_investigation_lab."
+    )
+    assert zzorp_agent._clean_user_text(wrapped) == "3"
+    html = render_entry._build_landing_html()
+    assert "Open @zzorplab in ASI:One" in html and "Interactive Fallback Preview" in html
+    d1 = render_entry._handle_demo_api({"action": "clues", "investigation_id": "paper_cup", "age_band": "9-11"})
+    assert "EV-002" in d1["trace"]
+    d2 = render_entry._handle_demo_api({"action": "twist", "investigation_id": "plastic_triangle", "hypothesis": "triangle"})
+    assert len(d2["entries"]) == 3
+    d3 = render_entry._handle_demo_api({"action": "off_topic", "topic": "dinosaurs"})
+    assert "0 verified entries" in d3["message"]
+    print("  [PASS] ASI:One collaboration wrapper unwrap + v2 fallback demo API verified")
+
 
 async def run_live_two_agent_test() -> None:
     print("\n=== 2. Live Cross-Process 2-Agent ACP & Interactive Card Test ===")
