@@ -46,6 +46,7 @@ AGENT_ADDRESS = "agent1qwzreqzt8fygwzq3ulf3hq6pw73aml9ax6craew5rf36ufjljtqw78ldh
 ASI_ONE_DIRECT_URL = "https://asi1.ai/ai/zzorplab"
 AGENTVERSE_PROFILE_URL = f"https://agentverse.ai/agents/details/{AGENT_ADDRESS}/profile"
 GITHUB_BRANCH_URL = "https://github.com/AidanandMe/Zzorp-signal-hunt/tree/merry-shipmas-fetchai"
+BANNER_PATH = Path(__file__).resolve().parent / "assets" / "zzorp_banner.jpg"
 
 
 def _stream_output(proc: subprocess.Popen, prefix: str) -> None:
@@ -221,6 +222,7 @@ def _build_landing_html() -> str:
     body {{ margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.5; }}
     .wrap {{ max-width:860px; margin:0 auto; padding:24px 16px 48px; }}
     .hero {{ background:linear-gradient(135deg,#1e293b,#172554); border:1px solid var(--border); border-radius:16px; padding:22px; margin-bottom:18px; }}
+    .banner {{ width:100%; height:auto; display:block; border-radius:12px; margin-bottom:14px; border:1px solid var(--border); }}
     .badge {{ display:inline-block; background:{badge_bg}; color:#fff; font-weight:700; font-size:12px; padding:4px 10px; border-radius:999px; margin-bottom:10px; }}
     h1 {{ margin:0 0 8px; font-size:26px; color:var(--accent); }}
     p {{ margin:0 0 12px; color:#e2e8f0; }}
@@ -248,6 +250,7 @@ def _build_landing_html() -> str:
 <body>
   <div class="wrap">
     <div class="hero">
+      <img class="banner" src="/assets/zzorp_banner.jpg" alt="Zzorp's Investigation Lab — An alien investigates human habits (Merry Shipmas 2026 · Fetch.ai)" />
       <div class="badge">{badge_text}</div>
       <h1>🛸 Zzorp's Investigation Lab</h1>
       <p>An adult-supervised, <strong>2-agent Fetch.ai</strong> critical-thinking service for children aged <strong>7–11</strong> (zero child accounts, zero personal data). Zzorp guides learners to separate observation from guesswork, test hypotheses against verified evidence, and revise conclusions.</p>
@@ -265,8 +268,8 @@ def _build_landing_html() -> str:
     </div>
 
     <div class="box">
-      <h2 style="margin:0 0 6px;font-size:18px;color:var(--accent)">🧪 Interactive Fallback Preview (No Sign-In Needed)</h2>
-      <p class="small">If your browser blocks ASI:One's sign-in check, test the exact same 3 mysteries, automated citation validation, and explicit uncertainty engine right here:</p>
+      <h2 style="margin:0 0 6px;font-size:18px;color:var(--accent)">🧪 Try a mystery — no account needed!</h2>
+      <p class="small">Test the exact same 3 verified mysteries, automated citation validation, and explicit uncertainty engine right here (or open <strong>@zzorplab</strong> directly in ASI:One above):</p>
       <div style="margin:8px 0">
         <span class="small">Age band:</span>
         <button id="age-7-8" class="pill" onclick="setAge('7-8')">Ages 7–8</button>
@@ -379,6 +382,16 @@ def _build_landing_html() -> str:
 class _HealthHandler(BaseHTTPRequestHandler):
     def do_GET(self):  # noqa: N802
         path = urlparse(self.path).path.rstrip("/") or "/"
+        if path == "/assets/zzorp_banner.jpg" and BANNER_PATH.exists():
+            data = BANNER_PATH.read_bytes()
+            self.send_response(200)
+            self.send_header("Content-Type", "image/jpeg")
+            self.send_header("Cache-Control", "public, max-age=86400")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+            return
+
         if path in ("/health", "/healthz"):
             healthy, payload = _health_payload()
             body = json.dumps(payload, indent=2).encode("utf-8")

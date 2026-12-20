@@ -108,7 +108,8 @@ def run_unit_checks() -> None:
     )
     assert zzorp_agent._clean_user_text(wrapped) == "3"
     html = render_entry._build_landing_html()
-    assert "Open @zzorplab in ASI:One" in html and "Interactive Fallback Preview" in html
+    assert "Open @zzorplab in ASI:One" in html and "Try a mystery — no account needed!" in html
+    assert "/assets/zzorp_banner.jpg" in html
     d1 = render_entry._handle_demo_api({"action": "clues", "investigation_id": "paper_cup", "age_band": "9-11"})
     assert "EV-002" in d1["trace"]
     d2 = render_entry._handle_demo_api({"action": "twist", "investigation_id": "plastic_triangle", "hypothesis": "triangle"})
