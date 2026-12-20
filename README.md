@@ -1,3 +1,14 @@
+> ![Zzorp's Investigation Lab Banner](fetchai_lab/assets/zzorp_banner.jpg)
+>
+> ### 🎄 Merry Shipmas 2026 — Fetch.ai Track (`merry-shipmas-fetchai` branch)
+> **Zzorp's Investigation Lab (`@zzorplab`)** extends the original Encode London 2026 app below into a live, **2-agent Fetch.ai ACP** critical-thinking service for parents/teachers & children aged 7–11.
+> - **Try live on ASI:One:** [`https://asi1.ai/ai/zzorplab`](https://asi1.ai/ai/zzorplab) (`@zzorplab`)
+> - **Live Portal & No-Account Preview:** [`https://zzorp-investigation-lab.onrender.com`](https://zzorp-investigation-lab.onrender.com) ([`/health`](https://zzorp-investigation-lab.onrender.com/health))
+> - **Agentverse Profile:** [`agent1qwzreqzt8fygwzq3ulf3hq6pw73aml9ax6craew5rf36ufjljtqw78ldh3s`](https://agentverse.ai/agents/details/agent1qwzreqzt8fygwzq3ulf3hq6pw73aml9ax6craew5rf36ufjljtqw78ldh3s/profile)
+> - **Fetch.ai 2-Agent Code & Tests:** [`fetchai_lab/README.md`](fetchai_lab/README.md) · **Prior-Work Disclosure:** [`PRE_HACKATHON_BASELINE.md`](PRE_HACKATHON_BASELINE.md)
+
+---
+
 # 🛸 Zzorp Signal Hunt
 
 > **Tagline:** *An alien investigates human habits.*  
