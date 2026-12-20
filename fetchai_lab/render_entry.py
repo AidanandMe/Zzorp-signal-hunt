@@ -264,12 +264,15 @@ def _build_landing_html() -> str:
         <a class="btn btn-ghost" href="{GITHUB_BRANCH_URL}" target="_blank" rel="noopener">GitHub (merry-shipmas-fetchai) ↗</a>
         <a class="btn btn-ghost" href="/health" target="_blank" rel="noopener">Live JSON /health</a>
       </div>
-      <p class="small" style="margin-top:10px">Agent address: <code>{AGENT_ADDRESS}</code> · Architecture: <code>Zzorp Facilitator (ACP + Mailbox)</code> ↔ <code>Earth Evidence Verifier (uAgent)</code></p>
+      <details style="margin-top:10px">
+        <summary class="small" style="cursor:pointer">🔧 For judges &amp; developers: Fetch.ai 2-agent technical details</summary>
+        <p class="small" style="margin-top:6px">Agent address: <code>{AGENT_ADDRESS}</code> · Architecture: <code>Zzorp Facilitator (ACP + Mailbox)</code> ↔ <code>Earth Evidence Verifier (uAgent)</code> · Scope: curated archive uses UK &amp; global verified sources (local rules always vary by council).</p>
+      </details>
     </div>
 
     <div class="box">
       <h2 style="margin:0 0 6px;font-size:18px;color:var(--accent)">🧪 Try a mystery — no account needed!</h2>
-      <p class="small">Test the exact same 3 verified mysteries, automated citation validation, and explicit uncertainty engine right here (or open <strong>@zzorplab</strong> directly in ASI:One above):</p>
+      <p class="small" style="margin-bottom:8px"><strong>What happens next:</strong> Pick a mystery below → <strong>1.</strong> Read the 3 visible clues → <strong>2.</strong> Type your guess → <strong>3.</strong> Test it against verified evidence &amp; caveats! <em>(Or open <strong>@zzorplab</strong> directly in ASI:One above.)</em></p>
       <div style="margin:8px 0">
         <span class="small">Age band:</span>
         <button id="age-7-8" class="pill" onclick="setAge('7-8')">Ages 7–8</button>
@@ -289,7 +292,7 @@ def _build_landing_html() -> str:
     function renderMenu() {{
       const el = document.getElementById('mysteries');
       el.innerHTML = MYSTERIES.map(m => `
-        <button class="mcard ${{m.id === currentId ? 'active' : ''}}" onclick="startMystery('${{m.id}}')">
+        <button class="mcard ${{m.id === currentId ? 'active' : ''}}" onclick="startMystery('${{m.id}}', true)">
           <h3>#${{m.number}}: ${{m.title}}</h3>
           <div class="small">${{m.hook}}</div>
         </button>
@@ -319,12 +322,15 @@ def _build_landing_html() -> str:
         </div>`;
     }}
 
-    async function startMystery(id) {{
+    async function startMystery(id, shouldScroll = false) {{
       currentId = id;
       renderMenu();
+      const stageEl = document.getElementById('stage');
+      stageEl.innerHTML = `<div class="box" style="background:#0f172a;margin-top:12px"><p class="small">🛸 Loading verified clues from Zzorp's archive...</p></div>`;
       const d = await callApi({{ action:'clues', investigation_id:id, age_band:currentAge }});
-      document.getElementById('stage').innerHTML = `
-        <div class="box" style="background:#0f172a;margin-top:12px">
+      stageEl.innerHTML = `
+        <div class="box" style="background:#0f172a;margin-top:12px;border-color:#14b8a6">
+          <div class="badge" style="background:#0f766e;margin-bottom:8px">▶ INVESTIGATION ACTIVE · STEP 1 OF 3</div>
           <h3 style="margin:0 0 4px;color:#facc15">Step 1: ${{d.title}} (Ages ${{d.age_band}})</h3>
           <p class="small">Objective: ${{d.objective}}</p>
           <strong>What We Can Directly Observe</strong>
@@ -336,6 +342,7 @@ def _build_landing_html() -> str:
           <button class="btn btn-primary" onclick="submitHyp1()">Test Hypothesis Against Evidence →</button>
           <div class="trace">${{d.trace}}</div>
         </div>`;
+      if (shouldScroll) stageEl.scrollIntoView({{ behavior:'smooth', block:'nearest' }});
     }}
 
     async function submitHyp1() {{
